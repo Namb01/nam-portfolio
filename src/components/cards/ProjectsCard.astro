@@ -2,9 +2,10 @@
 import Card from "./Card.astro";
 import { PROJECTS } from "../../data/content";
 
-// The Projects page: one tile per project, each a screenshot, a name, the
-// stack as tags, a line or two, and where to find it. The projects are in
-// src/data/content.ts. Styles are in game.css under "Projects page".
+// The Projects page: one tile per project, each a cover, a name, the stack
+// as tags, a line or two, and links to the code (and the live site, if it
+// has one), or a short note for a project without public links. The projects are in src/data/content.ts. Styles are in game.css
+// under "Projects page".
 ---
 
 <Card id="projects" title="Projects">
@@ -12,8 +13,9 @@ import { PROJECTS } from "../../data/content";
     {
       PROJECTS.map((p) => (
         <li class="tile">
+          {/* a screenshot if there is one; otherwise just the accent colour, waiting for one */}
           <div class="tile-shot" aria-hidden="true">
-            <span>Screenshot</span>
+            {p.image && <img src={p.image} alt="" loading="lazy" />}
           </div>
           <div class="tile-body">
             <h3 class="tile-title">{p.name}</h3>
@@ -22,10 +24,18 @@ import { PROJECTS } from "../../data/content";
               {p.stack.split(" / ").map((tool) => <li class="tag">{tool}</li>)}
             </ul>
             <p>{p.blurb}</p>
-            {/* plain labels for now; these become links to the live site and the code */}
             <p class="tile-links">
-              <span>Live demo ↗</span>
-              <span>Source code ↗</span>
+              {p.live && (
+                <a href={p.live} target="_blank" rel="noopener noreferrer">
+                  Live demo <span aria-hidden="true">↗</span>
+                </a>
+              )}
+              {p.repo && (
+                <a href={p.repo} target="_blank" rel="noopener noreferrer">
+                  Source code <span aria-hidden="true">↗</span>
+                </a>
+              )}
+              {p.note && <span class="tile-note">{p.note}</span>}
             </p>
           </div>
         </li>

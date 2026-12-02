@@ -1,24 +1,32 @@
 ---
-// The shell every page's card shares, so they all look and behave alike: a
-// header with the page's title, then the page's own content (whatever is put
-// between <Card> and </Card>).
-// Styles are in game.css under "content cards".
+// The shell every section of the info shares, so they all look alike. Each
+// section gets a slide of its own, a full screen of the column, with its
+// panel centred in it; the panel fades in while it's the section being read
+// and out once it's passed (play.astro and game.css). The panel is in the
+// menu's style and holds the section's own content (whatever is put between
+// <Card> and </Card>).
+//
+// The title isn't shown on the panel; the outline at the right edge names
+// the sections instead. It's still here as a hidden heading, for screen
+// readers and search engines. The id is the section's address on the page
+// (/play#projects), and matches its row on the menu.
+// Styles are in game.css under "info sections".
 
 type Props = {
-  id: string; // the page this card is on, e.g. "about"
+  id: string; // e.g. "about"
   title: string;
-  class?: string; // an extra class for this page's own layout
+  class?: string; // an extra class for this section's own layout
 };
 
 const { id, title, class: extra } = Astro.props;
 ---
 
-<section class:list={["card", "page-card", extra]} aria-labelledby={`${id}-heading`}>
-  <header class="card-head">
-    <h2 id={`${id}-heading`} class="card-title">{title}</h2>
-  </header>
+<div class="slide" id={id}>
+  <section class:list={["card", extra]} aria-labelledby={`${id}-heading`}>
+    <h2 id={`${id}-heading`} class="visually-hidden">{title}</h2>
 
-  <div class="card-body">
-    <slot />
-  </div>
-</section>
+    <div class="card-body">
+      <slot />
+    </div>
+  </section>
+</div>

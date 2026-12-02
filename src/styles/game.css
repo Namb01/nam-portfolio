@@ -1,13 +1,14 @@
-/* The game screen (src/pages/play/[id].astro and the components it uses).
+/* The game screen (src/pages/play.astro and the components it uses).
 
    Sections, in this order, and the component each one styles:
-     the screen itself            pages/play/[id].astro
+     the screen itself            pages/play.astro
      backdrop                     components/game/Backdrop.astro
      top: meters and stage        components/game/Meters.astro
      step arrows, lane: notes     components/game/Lane.astro
      bottom: score, with Back     components/game/ScorePanel.astro
-     content cards                components/cards/Card.astro, shared by every page
-     About / Projects / Skills / Contact page    that page's card */
+     the info: outline, column    pages/play.astro
+     info sections                components/cards/Card.astro, shared by all
+     About / Projects / Skills / Contact    that section's card */
 
 /* the page behind it too, so nothing teal shows while it loads */
 html:has(.game),
@@ -16,13 +17,13 @@ body:has(.game) {
 }
 
 /* A dark stage framed like a rhythm game mid-song: meters along the top,
-   the score panel in the bottom left corner (with Back), a backdrop in the
-   colours of the row's jacket art and player 1's lane behind, and the
-   page's own content in a card on top.
+   the score panel in the bottom left corner (with Back), a backdrop and
+   player 1's lane behind, and the info in a column on the right.
    Three columns, the same as the meters across the top: player 1's meter,
-   the stage, player 2's meter. Player 1's arrows sit under their meter.
-   Scrolls if the content is taller than the screen (phones).
-   Layers: backdrop -1, lane (arrows, notes) 0, meters 1, content 2,
+   the stage, player 2's meter. Player 1's arrows sit under their meter; the
+   info takes the other two. The screen itself never scrolls: only the info
+   column does, and everything else stays put.
+   Layers: backdrop -1, lane (arrows, notes) 0, meters 1, info 2,
    score panel 3. */
 .game {
     /* space at the screen's sides */
@@ -31,15 +32,11 @@ body:has(.game) {
     --arrow-min: 52px;
     position: fixed;
     inset: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: hidden;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    /* Rows: the meters, the main area, the bottom bar. The main area holds
-       the lane (arrows, notes) and the page's content, stacked in the one
-       row, so it's at least the rest of the screen and grows to fit content
-       taller than that, which then scrolls. */
-    grid-template-rows: auto 1fr auto;
+    /* rows: the meters, the main area (lane and info), the bottom bar */
+    grid-template-rows: auto minmax(0, 1fr) auto;
     /* so the backdrop (z-index -1) stays inside this screen */
     isolation: isolate;
     align-content: start;
@@ -47,8 +44,7 @@ body:has(.game) {
     padding-inline: var(--gutter);
     font-family: var(--font-display);
     color: var(--chrome);
-    /* the page's own dark base colour (src/data/themes.ts) */
-    background-color: var(--bd-bg, #040A1F);
+    background-color: #040A1F;
     background-image: radial-gradient(rgba(61, 227, 234, 0.07) 1.6px, transparent 2px);
     background-size: 22px 22px;
     /* fades in from the navy the menu faded out to (the page behind is the
@@ -64,12 +60,10 @@ body:has(.game) {
 
 /* ---------- backdrop ---------- */
 
-/* Fills the screen behind everything and stays put when the page scrolls:
-   a wide slanted band with a hard rim and a stripe beside it, flat (no
-   glows), over the page's base colour. The colours are the --bd-*
-   variables, set per page from its jacket art (src/data/themes.ts). Kept
-   dim, so the lane and the card read clearly over it; the .game dot grid
-   shows through. */
+/* Fills the screen behind everything and stays put: a wide slanted band
+   with a hard rim and a stripe beside it, flat (no glows), in the site's
+   teal and navy. Kept dim, so the lane and the info read clearly over it;
+   the .game dot grid shows through. */
 .backdrop {
     position: fixed;
     inset: 0;
@@ -80,18 +74,18 @@ body:has(.game) {
 }
 
 .bd-band {
-    fill: var(--bd-band);
+    fill: #0B2D5A;
     opacity: 0.75;
 }
 
 .bd-band-rim {
-    fill: var(--bd-rim);
+    fill: var(--teal);
     opacity: 0.55;
 }
 
 .bd-stripe {
-    fill: var(--bd-stripe);
-    opacity: 0.5;
+    fill: var(--teal);
+    opacity: 0.28;
 }
 
 /* the arrow's <symbol>; takes no space */
@@ -273,10 +267,10 @@ body:has(.game) {
 
 /* ---------- player 1's lane: notes ---------- */
 
-/* A still snapshot of a song in progress, behind the page's content: notes
-   on their way up to the arrows. The same width and columns as the arrows;
-   it runs from the arrows to the bottom of the screen, behind the score
-   panel, so the notes aren't cut off above it. */
+/* Notes on their way up to the arrows, behind the info. The same width and
+   columns as the arrows; it runs from the arrows to the bottom of the
+   screen, behind the score panel. The notes sit on a track that moves up as
+   the info scrolls (play.astro), and vanish at the top of the arrows. */
 .notes {
     position: relative;
     z-index: 0;
@@ -293,10 +287,13 @@ body:has(.game) {
     container-type: inline-size;
 }
 
-/* One arrow: a quarter of the row less the gaps (1.2% each, as in
-   .receptors). Set on the lane's children, where cqw means the lane. */
-.notes > * {
+/* The track the notes ride on. One arrow is a quarter of the lane less the
+   gaps (1.2% each, as in .receptors); cqw here means the lane. */
+.notes-track {
     --size: calc((100cqw - 3 * 1.2cqw) / 4);
+    position: absolute;
+    inset: 0 0 auto;
+    will-change: transform;
 }
 
 /* Each note sits in its column (--lane) and --y arrow heights down, in full
@@ -553,85 +550,218 @@ body:has(.game) {
     }
 }
 
-/* ---------- content cards ---------- */
+/* ---------- the info: outline and column ---------- */
 
-/* A page's content sits in one card over the scenery (Card.astro). The card
-   is dark frosted glass: the backdrop blurs behind it, so the page's colours
-   still show softly while the text stays easy to read. Rounded corners, a
-   hairline border and a soft shadow; a strip of the page's accent colour
-   along the top. */
-.card {
-    /* the page's accent: its theme's rim colour (src/data/themes.ts) */
-    --accent: var(--bd-rim, var(--aqua));
-    /* text colours on the card */
-    --text: #F2F6F8;
-    --text-soft: rgba(232, 241, 244, 0.78);
-    /* hairlines, and the fill of tiles inside the card */
-    --line: rgba(255, 255, 255, 0.12);
-    --tile: rgba(255, 255, 255, 0.045);
-    /* the font for reading: the system's sans-serif, far easier in long
-       text than Orbitron, which stays for headings and labels */
-    --font-read: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+/* The right of the screen, from under the meters to the bottom: the
+   column of info that scrolls on its own, and the outline of the sections
+   fixed at the screen's right edge. */
+.info-area {
     position: relative;
     z-index: 2;
-    /* clips the accent strip to the rounded corners. "clip", not "hidden":
-       hidden would let the grid shrink the card's row below its content */
-    overflow: clip;
-    color: var(--text);
-    background: rgba(8, 12, 30, 0.84);
-    -webkit-backdrop-filter: blur(18px) saturate(1.25);
-    backdrop-filter: blur(18px) saturate(1.25);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    grid-column: 2 / -1;
+    grid-row: 2 / 4;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    column-gap: clamp(12px, 1.6vw, 24px);
 }
 
-/* the accent strip along the top */
-.card::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
-    background: var(--accent);
+.info-area .info {
+    grid-column: 1;
+    grid-row: 1;
 }
 
-/* It spans the screen under the meters and sits in the middle of the space
-   above the bottom of the screen (at the top if it's too tall to centre:
-   "safe"). */
-.page-card {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: center;
-    align-self: safe center;
-    width: min(100%, 1040px);
-    margin-block: clamp(14px, 3vh, 36px);
+.info-area .outline {
+    grid-column: 2;
+    grid-row: 1;
 }
 
-/* the header: the page's title, with a hairline under it */
-.card-head {
-    padding: clamp(20px, 2.4vw, 30px) clamp(20px, 2.8vw, 40px) clamp(14px, 1.6vw, 20px);
-    border-bottom: 1px solid var(--line);
+/* The outline, kept quiet: the sections' names in small capitals down the
+   screen's right edge, each after a short line. The section being read has
+   a longer lime line and a brighter name; the rest stay dim. Clicking a name
+   scrolls to it (play.astro). */
+.outline {
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
-/* the page's title, in Orbitron, heavy and slanted like the site's other
-   headings */
-.card-title {
-    margin: 0;
+.outline a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 2.6vw, 2.2rem);
-    font-style: italic;
-    font-weight: 900;
-    line-height: 1.1;
-    letter-spacing: 0.02em;
-    color: #FFFFFF;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: rgba(232, 241, 244, 0.45);
+    transition: color 200ms;
+}
+
+/* the line before each name */
+.outline a::before {
+    content: "";
+    width: 14px;
+    height: 2px;
+    background: currentColor;
+    transition:
+        width 250ms var(--ease),
+        background-color 200ms;
+}
+
+.outline a:hover {
+    color: rgba(232, 241, 244, 0.8);
+}
+
+.outline a[aria-current="true"] {
+    color: var(--chrome);
+}
+
+.outline a[aria-current="true"]::before {
+    width: 32px;
+    background: var(--lime);
+}
+
+.outline a:focus-visible {
+    outline: 2px solid var(--aqua);
+    outline-offset: 4px;
+}
+
+/* All the info, in a column that scrolls on its own, one section per
+   screen: each section has a slide (Card.astro) at least as tall as the
+   column, with its panel centred in it. */
+.info {
+    position: relative;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+
+/* a section's full screen of the column, its panel centred; room on the
+   right for the panel's hard shadow */
+.slide {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(24px, 6vh, 56px) 14px clamp(24px, 6vh, 56px) 4px;
+}
+
+.info::-webkit-scrollbar {
+    display: none;
+}
+
+.info:focus {
+    outline: none;
+}
+
+/* From 900px down the bottom is a full-width strip, and there's no room
+   beside the lane or for the outline beside the column: the info takes the
+   whole width above the strip, over the lane, with the outline as a row of
+   names along its top. */
+@media (max-width: 900px) {
+    .info-area {
+        grid-column: 1 / -1;
+        grid-row: 2 / 3;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    /* the outline first, as a row of names along the top */
+    .info-area .outline {
+        grid-column: 1;
+        grid-row: 1;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 0;
+        padding: 10px 2px 4px;
+    }
+
+    .info-area .info {
+        grid-row: 2;
+    }
+
+    /* the line sits under the name instead of before it */
+    .outline a {
+        flex-direction: column-reverse;
+        gap: 6px;
+        padding: 4px 2px;
+        font-size: 0.62rem;
+        letter-spacing: 0.12em;
+    }
+
+    .outline a::before {
+        width: 10px;
+    }
+
+    .outline a[aria-current="true"]::before {
+        width: 24px;
+    }
+
+    .slide {
+        padding: 20px 10px 28px 2px;
+    }
+}
+
+/* ---------- info sections ---------- */
+
+/* Each section is a panel in the menu's style (Card.astro): a near-solid
+   navy panel with a thick ink outline and a hard ink shadow. Its title isn't
+   shown on it (the outline names the sections). The text inside is set for
+   reading: the system's sans-serif at a comfortable size and line length.
+
+   Only the section being read shows: its panel fades in, rising into place.
+   Sections still to come wait below, faded out; ones already passed fade
+   out, drifting up (play.astro marks them .is-current and .is-past). */
+.card {
+    /* the accent for small labels and links */
+    --accent: var(--aqua);
+    /* text colours in the panel */
+    --text: #F2F6F8;
+    --text-soft: rgba(232, 241, 244, 0.8);
+    /* hairlines, and the fill of tiles inside the panel */
+    --line: rgba(61, 227, 234, 0.2);
+    --tile: rgba(255, 255, 255, 0.04);
+    /* the font for reading */
+    --font-read: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    position: relative;
+    flex: none;
+    width: min(100%, 880px);
+    margin-inline: auto;
+    color: var(--text);
+    background: rgba(7, 16, 48, 0.95);
+    border: 3px solid var(--ink);
+    box-shadow:
+        inset 0 0 0 2px rgba(61, 227, 234, 0.22),
+        8px 8px 0 var(--ink);
+    opacity: 0;
+    transform: translateY(48px);
+    transition:
+        opacity 600ms ease,
+        transform 700ms var(--ease);
+}
+
+.slide.is-current .card {
+    opacity: 1;
+    transform: none;
+}
+
+.slide.is-past .card {
+    transform: translateY(-48px);
 }
 
 .card-body {
-    padding: clamp(20px, 2.6vw, 34px) clamp(20px, 2.8vw, 40px) clamp(24px, 3vw, 40px);
+    padding: clamp(20px, 2.6vw, 34px) clamp(20px, 2.8vw, 38px) clamp(24px, 3vw, 38px);
 }
 
-/* Body text: comfortable size and line height, lines no longer than about
-   68 characters, a little softer than the headings. */
+/* body text: comfortable size and line height, lines no longer than about
+   68 characters */
 .card p,
 .card dd {
     max-width: 68ch;
@@ -649,22 +779,24 @@ body:has(.game) {
 /* an opening line or two: larger and brighter than the body text */
 .card .card-lead {
     margin-bottom: 1.3em;
-    font-size: clamp(1.08rem, 1.35vw, 1.25rem);
+    font-size: clamp(1.06rem, 1.3vw, 1.22rem);
     line-height: 1.55;
     color: var(--text);
 }
 
-/* A tile inside a card (a project, a group of skills): a slightly lighter
-   surface with a hairline border and rounded corners. */
+/* A tile inside a section (a project, a group of skills): a slightly
+   lighter panel with an ink outline and a small hard shadow. */
 .tile,
 .group {
     min-width: 0;
     background: var(--tile);
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    border: 2px solid var(--ink);
+    box-shadow:
+        inset 0 0 0 1px var(--line),
+        4px 4px 0 var(--ink);
 }
 
-/* a tile's heading, in Orbitron like the title */
+/* a tile's heading, in Orbitron, heavy and slanted */
 .tile-title {
     margin: 0 0 10px;
     font-family: var(--font-display);
@@ -676,7 +808,7 @@ body:has(.game) {
     color: #FFFFFF;
 }
 
-/* tags: small outlined pills, for tools */
+/* tags: small chips for tools, outlined in the accent */
 .tags {
     display: flex;
     flex-wrap: wrap;
@@ -687,31 +819,24 @@ body:has(.game) {
 }
 
 .tag {
-    padding: 4px 10px;
+    padding: 3px 9px;
     font-family: var(--font-read);
     font-size: 0.78rem;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.3;
     color: var(--text);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 999px;
+    background: rgba(61, 227, 234, 0.1);
+    border: 1px solid rgba(61, 227, 234, 0.45);
 }
 
-/* phones: the card starts right under the meters */
-@media (max-width: 760px) {
-    .page-card {
-        align-self: start;
-    }
-}
-
-/* ---------- About page ---------- */
+/* ---------- About ---------- */
 
 /* the write-up on the left and the headshot on the right */
 .about-card .card-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(190px, 26%, 270px);
-    align-items: center;
-    gap: clamp(20px, 3.4vw, 48px);
+    grid-template-columns: minmax(0, 1fr) clamp(150px, 26%, 230px);
+    align-items: start;
+    gap: clamp(20px, 3vw, 40px);
 }
 
 .about-text {
@@ -740,13 +865,12 @@ body:has(.game) {
     color: var(--accent);
 }
 
-/* the headshot: rounded, with a hairline border */
+/* the headshot, in a chrome frame with an ink outline and hard shadow */
 .about-photo {
     margin: 0;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    border: 4px solid var(--chrome);
+    outline: 3px solid var(--ink);
+    box-shadow: 6px 6px 0 3px var(--ink);
 }
 
 .about-photo img {
@@ -757,8 +881,8 @@ body:has(.game) {
     object-fit: cover;
 }
 
-/* phones: the photo goes on top, smaller */
-@media (max-width: 760px) {
+/* narrow: the photo goes on top, smaller */
+@media (max-width: 600px) {
     .about-card .card-body {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -769,72 +893,58 @@ body:has(.game) {
     }
 }
 
-/* ---------- Projects page ---------- */
+/* ---------- Projects ---------- */
 
-/* three project tiles side by side; one column on phones */
+/* one project per row: the cover on the left, the write-up beside it */
 .tiles {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(14px, 1.8vw, 22px);
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-/* a tile lifts a little and takes the accent on its border under the pointer */
 .tile {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    transition:
-        transform 180ms var(--ease),
-        border-color 180ms;
+    display: grid;
+    grid-template-columns: clamp(130px, 28%, 220px) minmax(0, 1fr);
 }
 
-.tile:hover {
-    transform: translateY(-3px);
-    border-color: var(--accent);
-}
-
-/* where a screenshot goes: a wash of the accent colour, with a small label */
+/* where a screenshot goes: a wash of the accent colour */
 .tile-shot {
-    aspect-ratio: 2 / 1;
     display: grid;
     place-items: center;
+    overflow: hidden;
     background:
-        linear-gradient(135deg, color-mix(in srgb, var(--accent) 38%, transparent), transparent 70%),
-        rgba(255, 255, 255, 0.04);
-    border-bottom: 1px solid var(--line);
+        linear-gradient(135deg, color-mix(in srgb, var(--accent) 34%, transparent), transparent 75%),
+        rgba(255, 255, 255, 0.03);
+    border-right: 2px solid var(--ink);
 }
 
-.tile-shot span {
-    font-family: var(--font-display);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--text-soft);
+/* a screenshot fills the cover */
+.tile-shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .tile-body {
-    flex: 1;
     display: flex;
     flex-direction: column;
     padding: 16px 18px 18px;
 }
 
 .tile-body p {
-    font-size: 0.95rem;
+    font-size: 0.96rem;
     line-height: 1.6;
 }
 
-/* where to find it, at the bottom of every tile however long its text */
+/* where to find it, at the bottom of every tile */
 .card .tile-links {
     display: flex;
     flex-wrap: wrap;
     gap: 6px 18px;
     margin: auto 0 0;
-    padding-top: 14px;
+    padding-top: 12px;
     font-family: var(--font-display);
     font-size: 0.7rem;
     font-weight: 700;
@@ -844,23 +954,52 @@ body:has(.game) {
     color: var(--accent);
 }
 
-@media (max-width: 760px) {
-    .tiles {
+.tile-links a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 150ms;
+}
+
+.tile-links a:hover {
+    border-bottom-color: currentColor;
+}
+
+.tile-links a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* a plain label in place of links (a team or school project), softer than
+   the links so it doesn't look clickable */
+.tile-note {
+    color: var(--text-soft);
+}
+
+/* narrow: the cover goes on top, as a short banner */
+@media (max-width: 600px) {
+    .tile {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tile-shot {
+        aspect-ratio: 3 / 1;
+        border-right: 0;
+        border-bottom: 2px solid var(--ink);
     }
 }
 
-/* ---------- Skills page ---------- */
+/* ---------- Skills ---------- */
 
-/* three groups side by side; stacked on phones */
+/* the groups two to a row; one on narrow screens */
 .groups {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(14px, 1.8vw, 22px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 1.8vw, 20px);
 }
 
 .group {
-    padding: 18px 20px 20px;
+    padding: 16px 18px 18px;
 }
 
 .group p {
@@ -868,18 +1007,13 @@ body:has(.game) {
     line-height: 1.6;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 600px) {
     .groups {
         grid-template-columns: minmax(0, 1fr);
     }
 }
 
-/* ---------- Contact page ---------- */
-
-/* narrower than the other cards: it holds much less */
-.contact-card {
-    width: min(100%, 760px);
-}
+/* ---------- Contact ---------- */
 
 /* one row per way to get in touch, with a hairline between rows */
 .contacts {
@@ -913,7 +1047,7 @@ body:has(.game) {
 }
 
 /* the links: plain text with a faint underline that lights up in the
-   page's accent colour under the pointer */
+   accent colour under the pointer */
 .contact a {
     color: inherit;
     text-decoration: underline;
@@ -932,7 +1066,6 @@ body:has(.game) {
 .contact a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 2px;
 }
 
 .visually-hidden {

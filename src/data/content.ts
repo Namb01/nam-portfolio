@@ -1,23 +1,45 @@
-// The words on the Projects, Skills and Contact pages. All of it is filler
-// for now: replace each list with the real thing. (The About page's text is
-// in src/components/cards/AboutCard.astro, since it's a few paragraphs.)
+// The words on the Projects, Skills and Contact pages. (The About page's
+// text is in src/components/cards/AboutCard.astro, since it's a few
+// paragraphs.)
 
-// Projects page: one tile each.
-export const PROJECTS = [
+// Projects page: one tile each, best first. `stack` is shown as one tag per
+// tool ("React / Node.js"). `repo` links to the code; add `live` with the
+// site's address once a project is deployed, and a "Live demo" link appears.
+// `note` is a short plain label in the same spot, for a project without
+// public links (like a team or school project). Add `image` (a file in
+// public/) for a screenshot; until then the cover is left blank.
+type Project = {
+  name: string;
+  stack: string;
+  blurb: string;
+  repo?: string;
+  live?: string;
+  note?: string;
+  image?: string;
+};
+
+export const PROJECTS: Project[] = [
   {
-    name: "Project One",
-    stack: "React / Node.js / MongoDB",
-    blurb: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus.",
+    name: "Thirteen",
+    stack: "React / TypeScript / Node.js / WebSockets / Vitest",
+    blurb:
+      "Tiến Lên, the Vietnamese card game, in the browser. Play against computer opponents or with friends in online rooms that sync in real time over WebSockets. The rules engine, AI and lobby are covered by tests.",
+    repo: "https://github.com/Namb01/thirteen",
+    live: "https://thirteen-gaav.onrender.com",
   },
   {
-    name: "Project Two",
-    stack: "Python / AWS",
-    blurb: "Donec ullamcorper nulla non metus auctor fringilla. Vestibulum id ligula porta felis euismod semper.",
+    name: "SportsCourt",
+    stack: "React Native / TypeScript / Expo / Node.js / Express",
+    blurb:
+      "A mobile app that helps students create, find and join pickup sports games. I led frontend on a 5-person team, taking it from a Figma prototype to an app deployed to U-M students, with search by sport, skill level and location and an embedded campus map.",
+    note: "Capstone · Team of 5",
   },
   {
-    name: "Project Three",
-    stack: "JavaScript / Astro",
-    blurb: "Curabitur blandit tempus porttitor. Nullam quis risus eget urna mollis ornare vel eu leo.",
+    name: "Dance Choreography Tracker",
+    stack: "React / Node.js / Express / MongoDB",
+    blurb:
+      "A full-stack MERN app for dancers to save choreography videos, track learning progress, and organize routines by style and difficulty.",
+    repo: "https://github.com/Namb01/dance-choreo-tracker",
   },
 ];
 

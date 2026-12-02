@@ -1,0 +1,154 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/game.css";
+import Backdrop from "../components/game/Backdrop.astro";
+import Meters from "../components/game/Meters.astro";
+import Lane from "../components/game/Lane.astro";
+import ScorePanel from "../components/game/ScorePanel.astro";
+import AboutCard from "../components/cards/AboutCard.astro";
+import ProjectsCard from "../components/cards/ProjectsCard.astro";
+import SkillsCard from "../components/cards/SkillsCard.astro";
+import ContactCard from "../components/cards/ContactCard.astro";
+
+// The game screen, at /play: one page with all the info, framed like a
+// rhythm game mid-song. Picking a row on the Select Music wheel opens it at
+// that row's section (/play#projects). From back to front:
+//
+//   Backdrop      a slanted band in the site's teal and navy
+//   Lane          player 1's step arrows, and notes that scroll up into them
+//                 as the info scrolls
+//   Meters        the two players' life meters along the top
+//   the info      About, Projects, Skills and Contact in one column on the
+//                 right that scrolls on its own, a full screen per section,
+//                 each fading in while it's the one being read, with an
+//                 outline of the sections at the right edge; the rest stays put
+//   ScorePanel    the score in the bottom left corner, with Back
+//
+// To add a section: write its card in src/components/cards (give it an id),
+// add it to the column below and to SECTIONS, and give it a row in
+// src/data/categories.ts.
+
+// The outline at the right edge: each section's id and name, in order.
+const SECTIONS = [
+  { id: "about", label: "About" },
+  { id: "projects", label: "Projects" },
+  { id: "skills", label: "Skills" },
+  { id: "contact", label: "Contact" },
+];
+---
+
+<Base title="Nam Bui · Software Engineer">
+  <!-- data-back: Back and Esc return to the menu on the row of the section
+       being read; the script below keeps it current -->
+  <main class="game" data-back="/#about">
+    <h1 class="visually-hidden">Nam Bui</h1>
+
+    <Backdrop />
+    <Meters />
+    <Lane />
+
+    <!-- On the right: the info scrolling on its own, and the outline of the
+         sections at the screen's right edge -->
+    <div class="info-area">
+      <nav class="outline" aria-label="Sections">
+        {SECTIONS.map((s) => <a href={`#${s.id}`}>{s.label}</a>)}
+      </nav>
+      <div class="info" tabindex="-1">
+        <AboutCard />
+        <ProjectsCard />
+        <SkillsCard />
+        <ContactCard />
+      </div>
+    </div>
+
+    <ScorePanel id="about" />
+  </main>
+
+  <script>
+    const game = document.querySelector<HTMLElement>(".game")!;
+    const info = document.querySelector<HTMLElement>(".info")!;
+    const track = document.querySelector<HTMLElement>(".notes-track")!;
+    const receptor = document.querySelector<SVGElement>(".receptor")!;
+    const back = document.querySelector<HTMLAnchorElement>(".back")!;
+    // each section's slide (Card.astro): a full screen of the column
+    const slides = [...info.querySelectorAll<HTMLElement>(".slide")];
+    const links = [...document.querySelectorAll<HTMLAnchorElement>(".outline a")];
+
+    // Scroll the column so a section's slide fills it. The column is its own
+    // scroller (and the slides' offsetTop is measured within it), so this is
+    // done by hand.
+    function scrollToSection(slide: HTMLElement, smooth: boolean) {
+      info.scrollTo({ top: slide.offsetTop, behavior: smooth ? "smooth" : "instant" });
+    }
+
+    // Opened at a section (/play#projects): go straight to it. Again once
+    // the page has loaded, in case the browser's own jump lands elsewhere.
+    const start = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (start) {
+      scrollToSection(start, false);
+      window.addEventListener("load", () => scrollToSection(start, false));
+    }
+
+    // Clicking a name in the outline glides to that section.
+    for (const link of links) {
+      link.addEventListener("click", (e) => {
+        const section = document.getElementById(link.hash.slice(1));
+        if (!section) return;
+        e.preventDefault();
+        scrollToSection(section, true);
+      });
+    }
+    // keyboard scrolling (arrows, Page Down, Space) works straight away
+    info.focus({ preventScroll: true });
+
+    // Scrolling anywhere on the screen scrolls the info, not just over it.
+    game.addEventListener(
+      "wheel",
+      (e) => {
+        if (info.contains(e.target as Node)) return;
+        info.scrollBy({ top: e.deltaY });
+      },
+      { passive: true },
+    );
+
+    // On every scroll:
+    // - The notes move up, one pixel for one pixel, into the step arrows.
+    //   The chart repeats every PERIOD arrow heights (see Lane.astro), so it
+    //   loops and never runs out.
+    // - The section being read is the one whose slide holds the middle of
+    //   the column (or the last one, once the column is scrolled to the
+    //   bottom). Its panel fades in; the ones already passed fade out
+    //   upwards and the ones still to come wait faded out below (game.css).
+    //   Back, Esc and the outline follow it.
+    const PERIOD = Number(track.dataset.period);
+    let current = "";
+    function onScroll() {
+      const arrow = receptor.getBoundingClientRect().height;
+      track.style.transform = `translateY(${-(info.scrollTop % (PERIOD * arrow))}px)`;
+
+      const middle = info.scrollTop + info.clientHeight / 2;
+      let reading = slides[0];
+      for (const s of slides) if (s.offsetTop <= middle) reading = s;
+      if (info.scrollTop + info.clientHeight >= info.scrollHeight - 4) reading = slides[slides.length - 1];
+      if (reading && reading.id !== current) {
+        current = reading.id;
+        const at = slides.indexOf(reading);
+        slides.forEach((s, i) => {
+          s.classList.toggle("is-current", i === at);
+          s.classList.toggle("is-past", i < at);
+        });
+        game.dataset.back = `/#${current}`;
+        back.href = `/#${current}`;
+        // and the outline lights up its name
+        for (const link of links) link.setAttribute("aria-current", String(link.hash === `#${current}`));
+      }
+    }
+    info.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") window.location.href = game.dataset.back ?? "/";
+    });
+  </script>
+</Base>

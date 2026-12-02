@@ -4,7 +4,8 @@
 // Two tabs sit on top of it: the difficulty (for show), and beside it Back
 // to the menu. Styles are in game.css under "bottom".
 
-type Props = { id: string }; // the page we're on
+// the section the page opens on; play.astro updates Back as you scroll
+type Props = { id: string };
 
 const { id } = Astro.props;
 
@@ -17,7 +18,7 @@ const SCORE = "0000428600";
 <footer class="hud-bottom">
   <div class="hud-tabs">
     <span class="tab difficulty" aria-hidden="true">{DIFFICULTY}</span>
-    <!-- back to the menu, on the row this page came from -->
+    <!-- back to the menu, on the row of the section being read -->
     <a class="tab back" href={`/#${id}`} aria-label="Back to Select Music">
       <span aria-hidden="true">◀</span> Back
     </a>

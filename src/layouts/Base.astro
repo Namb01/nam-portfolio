@@ -12,8 +12,9 @@ const { title = "Nam Bui · Software Engineer" } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <!-- no tab icon for now; this stops browsers asking for a favicon.ico
+         that isn't there. Replace with your own icon, e.g. /icon.svg -->
+    <link rel="icon" href="data:," />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

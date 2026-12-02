@@ -70,7 +70,8 @@ function withFiller(items: Item[]): Item[] {
   return [...items, ...filler];
 }
 
-// Every category is a song that opens its game screen; the filler after them.
+// Every category is a song that opens the game screen at its section; the
+// filler after them.
 const ITEMS = withFiller(
   CATEGORIES.map((c): Item => ({ key: c.id, label: c.label, sub: c.blurb, locked: false, tone: "easy" })),
 );
@@ -244,12 +245,12 @@ export default function Menu() {
     if (!item || item.locked || launching) return;
 
     // A file like the resume opens in its own tab, leaving the menu here;
-    // every other row is a song and opens its game screen.
+    // every other row is a song and opens the game screen at its section.
     const href = CATEGORIES[i]?.href;
     if (href) {
       window.open(href, "_blank", "noopener");
     } else {
-      go(`/play/${item.key}`);
+      go(`/play#${item.key}`);
     }
   }
 

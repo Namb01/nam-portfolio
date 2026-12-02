@@ -1,8 +1,8 @@
 import type { RadarStats } from "../components/Radar";
 
 // The rows on the Select Music wheel. Each one is a "song": picking it opens
-// its game screen at /play/<id>, unless it has an `href`, which opens that
-// file in a new tab instead (the resume).
+// the game screen at its section (/play#<id>), unless it has an `href`,
+// which opens that file in a new tab instead (the resume).
 
 export type Category = {
   id: string;
@@ -30,7 +30,7 @@ export const CATEGORIES: Category[] = [
   {
     id: "resume",
     label: "RESUME",
-    href: "/Nam_Bui_Resume.pdf",
+    href: "/Nam_resume.pdf",
     jacket: "/jackets/resume.webp",
     blurb: "My experience at a glance",
     bpm: 153,
