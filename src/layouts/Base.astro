@@ -5,15 +5,14 @@ import "../styles/global.css";
 type Props = { title?: string };
 
 // what shows in the browser tab, search results and shared links
-const { title = "Nam Bui · Software Engineer" } = Astro.props;
+const { title = "Nam Bui" } = Astro.props;
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- no tab icon for now; this stops browsers asking for a favicon.ico
-         that isn't there. Replace with your own icon, e.g. /icon.svg -->
+    <!-- Replace with your own icon, e.g. /icon.svg -->
     <link rel="icon" href="data:," />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
