@@ -30,7 +30,7 @@ export const CATEGORIES: Category[] = [
   {
     id: "resume",
     label: "RESUME",
-    href: "/Nam_resume.pdf",
+    href: "/Nam_Bui_Resume.pdf",
     jacket: "/jackets/resume.webp",
     blurb: "My experience at a glance",
     bpm: 153,

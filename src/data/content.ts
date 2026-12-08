@@ -45,34 +45,34 @@ export const PROJECTS: Project[] = [
 
 export const SKILLS = [
   {
+    name: "Languages",
+    items: ["TypeScript", "JavaScript", "Python", "SQL", "Java", "C++", "HTML", "CSS"],
+    blurb: "TypeScript and JavaScript across my web, mobile, and game projects."
+  },
+  {
     name: "Frontend",
-    items: ["React", "Vue.js", "JavaScript", "TypeScript", "HTML", "CSS", "Bootstrap"],
-    blurb: "Building interactive and user-friendly interfaces."
+    items: ["React", "React Native", "Expo", "Vue.js", "Bootstrap", "Vite"],
+    blurb: "Built the SportsCourt mobile UI and the Thirteen game client."
   },
   {
     name: "Backend",
-    items: ["Node.js", "Express.js", "Python", "Flask", "REST APIs"],
-    blurb: "Developing server-side applications and APIs."
+    items: ["Node.js", "Express.js", "Flask", "REST APIs", "WebSockets"],
+    blurb: "Real-time multiplayer for Thirteen and REST APIs for my MERN app."
   },
   {
     name: "Databases",
-    items: ["MongoDB", "Mongoose", "PostgreSQL", "SQL"],
-    blurb: "Managing data, database design, and data integrity."
+    items: ["MongoDB", "Mongoose", "PostgreSQL"],
+    blurb: "Designed data models and queries for full-stack apps."
   },
   {
     name: "Cloud & Tools",
-    items: ["AWS", "Docker", "Git", "GitHub", "Linux", "Railway"],
-    blurb: "Working with deployment, development tools, and infrastructure."
-  },
-  {
-    name: "Languages",
-    items: ["JavaScript", "TypeScript", "Python", "Java", "C++", "SQL"],
-    blurb: "Using different languages to solve problems and build software."
+    items: ["AWS", "Docker", "Git", "GitHub", "Linux", "Railway", "Figma"],
+    blurb: "Deploying and maintaining apps, from Figma prototype to production."
   },
   {
     name: "Core Concepts",
-    items: ["Data Structures & Algorithms", "OOP", "Software Engineering", "User Authentication", "Access Control"],
-    blurb: "Applying computer science fundamentals to software development."
+    items: ["Data Structures & Algorithms", "OOP", "Testing", "User Authentication", "Access Control"],
+    blurb: "Applying CS fundamentals to the software I build."
   }
 ];
 
