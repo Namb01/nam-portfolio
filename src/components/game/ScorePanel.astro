@@ -12,12 +12,12 @@ const { id } = Astro.props;
 // Just for show, like a song in progress: the difficulty played and the
 // score so far.
 const DIFFICULTY = "STANDARD";
-const SCORE = "0000428600";
+const SCORE = "0000000000";
 ---
 
 <footer class="hud-bottom">
   <div class="hud-tabs">
-    <span class="tab difficulty" aria-hidden="true">{DIFFICULTY}</span>
+    <!-- <span class="tab difficulty" aria-hidden="true">{DIFFICULTY}</span> -->
     <!-- back to the menu, on the row of the section being read -->
     <a class="tab back" href={`/#${id}`} aria-label="Back to Select Music">
       <span aria-hidden="true">◀</span> Back
